@@ -51,3 +51,12 @@ if __name__ == "__main__":
         (0, 1),  # down ---> 2
         (-1, 0),  # left ---> 3
     ]
+
+    dx, dy = ACTIONS[0]
+
+    if START is not None:
+        x, y = START[0] + dx, START[1] + dy
+
+    inside = 0 <= y < len(MAZE[1]) and 0 <= x < len(MAZE[0])
+    if not inside or MAZE[y][x] == "#":
+        pass
