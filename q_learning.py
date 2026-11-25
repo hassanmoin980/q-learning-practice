@@ -4,17 +4,21 @@
 This python file teaches you Q-learning in 8 steps (plus an optional 9th step).
 """
 
-# Initialize the maze
+if __name__ == "__main__":
+    # initialize MAZE[y][x]
+    MAZE = [
+        "......#..G",
+        ".####.#.##",
+        ".#....#...",
+        ".#.####.#.",
+        ".#......#.",
+        ".######.#.",
+        "......#.#.",
+        "####..#.#.",
+        "...#......",
+        "S.....###.",
+    ]
 
-MAZE = [
-    "......#..G",
-    ".####.#.##",
-    ".#....#...",
-    ".#.####.#.",
-    ".#......#.",
-    ".######.#.",
-    "......#.#.",
-    "####..#.#.",
-    "...#......",
-    "S.....###.",
-]
+for y, row in enumerate(MAZE):
+    for x, col in enumerate(row):
+        print(x, y)  # prints out square locations
