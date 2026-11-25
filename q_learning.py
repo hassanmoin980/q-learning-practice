@@ -23,7 +23,7 @@ def find(ch: str) -> tuple[int, int] | None:
 
 if __name__ == "__main__":
     # STEP 0: initialize MAZE[y][x]
-    MAZE = [
+    MAZE: list = [
         "......#..G",
         ".####.#.##",
         ".#....#...",
@@ -37,9 +37,9 @@ if __name__ == "__main__":
     ]
 
     # STEP 1: model states 's'
-    START = find("S")
-    GOAL = find("G")
-    STATES = [
+    START: tuple[int, int] | None = find("S")
+    GOAL: tuple[int, int] | None = find("G")
+    STATES: list[tuple[int, int]] = [
         (x, y) for y, row in enumerate(MAZE) for x, col in enumerate(row) if col != "#"
     ]
     print(f"START: {START}, GOAL: {GOAL}, # of STATES: {len(STATES)}")
