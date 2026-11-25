@@ -1,6 +1,20 @@
-def main():
-    print("Hello from q-learning-tutorial!")
+"""
+    Created by: Hassan Moin
+--------------------------------
+This python file teaches you Q-learning in 8 steps (plus an optional 9th step).
+"""
 
+# Initialize the maze
 
-if __name__ == "__main__":
-    main()
+MAZE = [
+    "......#..G",
+    ".####.#.##",
+    ".#....#...",
+    ".#.####.#.",
+    ".#......#.",
+    ".######.#.",
+    "......#.#.",
+    "####..#.#.",
+    "...#......",
+    "S.....###.",
+]
