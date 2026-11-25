@@ -21,7 +21,7 @@ def find(ch: str) -> tuple[int, int] | None:
                 return (x, y)
 
 
-def steps(s, a):
+def step(s, a):
     dx, dy = ACTIONS[0]
     if s is not None:
         x, y = s[0] + dx, s[1] + dy
@@ -70,3 +70,9 @@ if __name__ == "__main__":
         (0, 1),  # down ---> 2
         (-1, 0),  # left ---> 3
     ]
+
+    ARROWS = "^>V<"
+
+    print(step(START, 1))
+    print(step(START, 3))
+    print(step((8, 0), 1))
