@@ -21,6 +21,25 @@ def find(ch: str) -> tuple[int, int] | None:
                 return (x, y)
 
 
+def steps(s, a):
+    dx, dy = ACTIONS[0]
+    if s is not None:
+        x, y = s[0] + dx, s[1] + dy
+
+    # check if state is inside the maze and not on a block
+    inside = 0 <= y < len(MAZE[1]) and 0 <= x < len(MAZE[0])
+    if not inside or MAZE[y][x] == "#":
+        # blocked. stay where you are
+        x, y = s  # type:ignore
+
+    s2 = (x, y)
+    if s2 == GOAL:
+        # reached the goal, +1, episode over
+        return s2, 1.0, True
+    # any other step costs a little
+    return s2, -0.01, False
+
+
 if __name__ == "__main__":
     # STEP 0: initialize MAZE[y][x]
     MAZE: list = [
@@ -51,12 +70,3 @@ if __name__ == "__main__":
         (0, 1),  # down ---> 2
         (-1, 0),  # left ---> 3
     ]
-
-    dx, dy = ACTIONS[0]
-
-    if START is not None:
-        x, y = START[0] + dx, START[1] + dy
-
-    inside = 0 <= y < len(MAZE[1]) and 0 <= x < len(MAZE[0])
-    if not inside or MAZE[y][x] == "#":
-        pass
