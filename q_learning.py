@@ -22,7 +22,7 @@ def find(ch: str) -> tuple[int, int] | None:
 
 
 if __name__ == "__main__":
-    # initialize MAZE[y][x]
+    # STEP 0: initialize MAZE[y][x]
     MAZE = [
         "......#..G",
         ".####.#.##",
@@ -36,10 +36,12 @@ if __name__ == "__main__":
         "S.....###.",
     ]
 
-START = find("S")
-GOAL = find("G")
-STATES = [
-    (x, y) for y, row in enumerate(MAZE) for x, col in enumerate(row) if col != "#"
-]
-print(f"START: {START}, GOAL: {GOAL}, # of STATES: {len(STATES)}")
-pass
+    # STEP 1: model states 's'
+    START = find("S")
+    GOAL = find("G")
+    STATES = [
+        (x, y) for y, row in enumerate(MAZE) for x, col in enumerate(row) if col != "#"
+    ]
+    print(f"START: {START}, GOAL: {GOAL}, # of STATES: {len(STATES)}")
+
+    # TODO: STEP 2: model actions 'a' and step function
