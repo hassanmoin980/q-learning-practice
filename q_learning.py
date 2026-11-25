@@ -19,6 +19,7 @@ if __name__ == "__main__":
         "S.....###.",
     ]
 
+
 for y, row in enumerate(MAZE):
     for x, col in enumerate(row):
-        print(x, y)  # prints out square locations
+        print(f"{x}", f"{y}")  # prints out square locations
