@@ -46,8 +46,8 @@ if __name__ == "__main__":
 
     # STEP 2: model actions 'a' and step function
     ACTIONS: list = [
-        (0, -1),  # up
-        (1, 0),  # right
-        (0, 1),  # down
-        (-1, 0),  # left
+        (0, -1),  # up ---> 0
+        (1, 0),  # right ---> 1
+        (0, 1),  # down ---> 2
+        (-1, 0),  # left ---> 3
     ]
