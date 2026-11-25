@@ -41,7 +41,7 @@ def step(s, a):
 
 
 if __name__ == "__main__":
-    # STEP 0: initialize MAZE[y][x]
+    # region STEP 0: initialize MAZE[y][x]
     MAZE: list = [
         "......#..G",
         ".####.#.##",
@@ -54,8 +54,9 @@ if __name__ == "__main__":
         "...#......",
         "S.....###.",
     ]
+    # endregion
 
-    # STEP 1: model states 's'
+    # region STEP 1: model states 's'
     START: tuple[int, int] | None = find("S")
     GOAL: tuple[int, int] | None = find("G")
     STATES: list[tuple[int, int]] = [
@@ -63,7 +64,9 @@ if __name__ == "__main__":
     ]
     print(f"START: {START}, GOAL: {GOAL}, # of STATES: {len(STATES)}")
 
-    # STEP 2: model actions 'a' and step function
+    # endregion
+
+    # region STEP 2: model actions 'a' and step function
     ACTIONS: list = [
         (0, -1),  # up ---> 0
         (1, 0),  # right ---> 1
@@ -76,3 +79,9 @@ if __name__ == "__main__":
     print(step(START, 1))
     print(step(START, 3))
     print(step((8, 0), 1))
+
+    # endregion
+
+    # TODO: region STEP 3: the Q table
+
+    # endregion
