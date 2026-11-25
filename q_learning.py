@@ -44,4 +44,10 @@ if __name__ == "__main__":
     ]
     print(f"START: {START}, GOAL: {GOAL}, # of STATES: {len(STATES)}")
 
-    # TODO: STEP 2: model actions 'a' and step function
+    # STEP 2: model actions 'a' and step function
+    ACTIONS: list = [
+        (0, -1),  # up
+        (1, 0),  # right
+        (0, 1),  # down
+        (-1, 0),  # left
+    ]
