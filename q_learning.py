@@ -22,7 +22,7 @@ def find(ch: str) -> tuple[int, int] | None:
 
 
 def step(s, a):
-    dx, dy = ACTIONS[0]
+    dx, dy = ACTIONS[a]
     if s is not None:
         x, y = s[0] + dx, s[1] + dy
 
