@@ -46,6 +46,17 @@ def initialize_q_table() -> dict:
     return {s: [0.0, 0.0, 0.0, 0.0] for s in STATES}
 
 
+def choose(Q, s, eps):
+    if random.random() < eps:
+        # explore
+        return random.randrange(4)
+    best = max(Q[s])
+    ties = [a for a in range(4) if Q[s][a] == best]
+
+    # exploit
+    return random.choices(ties)[0]
+
+
 if __name__ == "__main__":
     # region STEP 0: initialize MAZE[y][x]
     MAZE: list = [
@@ -96,6 +107,9 @@ if __name__ == "__main__":
 
     # region STEP 4: choosing an eta-greedy action (exploration + exploitation)
     Q = initialize_q_table()
-    Q[START][1] = 0.5
-    pass
+    Q[START][1] = 0.5  # pretend right is good
+
+    print([choose(Q, START, 0.0) for _ in range(10)])  # never random
+    print([choose(Q, START, 1.0) for _ in range(10)])  # always random
+
     # endregion
