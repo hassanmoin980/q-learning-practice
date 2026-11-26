@@ -40,6 +40,10 @@ def step(s, a):
     return s2, -0.01, False
 
 
+def initialize_q_table() -> dict:
+    return {s: [0.0, 0.0, 0.0, 0.0] for s in STATES}
+
+
 if __name__ == "__main__":
     # region STEP 0: initialize MAZE[y][x]
     MAZE: list = [
@@ -82,6 +86,8 @@ if __name__ == "__main__":
 
     # endregion
 
-    # TODO: region STEP 3: the Q table
-
+    # region STEP 3: initialize the Q table (agent's brain)
+    Q = initialize_q_table()
+    print(Q[START])
+    print(len(Q))
     # endregion
