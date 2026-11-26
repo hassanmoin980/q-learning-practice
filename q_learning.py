@@ -57,6 +57,14 @@ def choose(Q, s, eps):
     return random.choices(ties)[0]
 
 
+def learn(Q, s, a, r, s2, done):
+    if done:
+        target = r
+    else:
+        target = r + GAMMA * max(Q[s2])
+    Q[s][a] = Q[s][a] + ALPHA * (target - Q[s][a])
+
+
 if __name__ == "__main__":
     # region STEP 0: initialize MAZE[y][x]
     MAZE: list = [
@@ -109,7 +117,24 @@ if __name__ == "__main__":
     Q = initialize_q_table()
     Q[START][1] = 0.5  # pretend right is good
 
-    print([choose(Q, START, 0.0) for _ in range(10)])  # never random
+    # print([choose(Q, START, 0.0) for _ in range(10)])  # never random
     print([choose(Q, START, 1.0) for _ in range(10)])  # always random
+
+    # endregion
+
+    # region STEP 5: learning from one step
+    ALPHA = 0.5  # learning rate
+    GAMMA = 0.95  # discount factor
+
+    Q = initialize_q_table()
+
+    learn(Q, (8, 0), 1, 1.0, (9, 0), True)
+    print(Q[(8, 0)][1])
+
+    learn(Q, (8, 0), 1, 1.0, (9, 0), True)
+    print(Q[(8, 0)][1])
+
+    learn(Q, (7, 0), 1, -0.01, (8, 0), False)
+    print(Q[(7, 0)][1])
 
     # endregion
