@@ -65,6 +65,10 @@ def learn(Q, s, a, r, s2, done):
     Q[s][a] = Q[s][a] + ALPHA * (target - Q[s][a])
 
 
+def run_episode(Q, eps):
+    pass
+
+
 if __name__ == "__main__":
     # region STEP 0: initialize MAZE[y][x]
     MAZE: list = [
@@ -136,5 +140,10 @@ if __name__ == "__main__":
 
     learn(Q, (7, 0), 1, -0.01, (8, 0), False)
     print(Q[(7, 0)][1])
+
+    # endregion
+
+    # region STEP 6: One episode: choose --> step --> learn
+    MAX_STEPS = 500
 
     # endregion
