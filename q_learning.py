@@ -4,6 +4,8 @@
 This python file teaches you Q-learning in 8 steps (plus an optional 9th step).
 """
 
+import random
+
 
 def find(ch: str) -> tuple[int, int] | None:
     """returns the location of a square
@@ -90,4 +92,10 @@ if __name__ == "__main__":
     Q = initialize_q_table()
     print(Q[START])
     print(len(Q))
+    # endregion
+
+    # region STEP 4: choosing an eta-greedy action (exploration + exploitation)
+    Q = initialize_q_table()
+    Q[START][1] = 0.5
+    pass
     # endregion
