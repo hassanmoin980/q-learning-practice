@@ -66,7 +66,15 @@ def learn(Q, s, a, r, s2, done):
 
 
 def run_episode(Q, eps):
-    pass
+    s = START
+    for n in range(1, MAX_STEPS + 1):
+        a = choose(Q, s, eps)
+        s2, r, done = step(s, a)
+        learn(Q, s, a, r, s2, done)
+        if done:
+            return n
+        s = s2
+    return MAX_STEPS
 
 
 if __name__ == "__main__":
@@ -145,5 +153,6 @@ if __name__ == "__main__":
 
     # region STEP 6: One episode: choose --> step --> learn
     MAX_STEPS = 500
-
+    Q = initialize_q_table()
+    print([run_episode(Q, 0.3) for _ in range(8)])
     # endregion
