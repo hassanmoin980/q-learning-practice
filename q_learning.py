@@ -89,6 +89,16 @@ def train():
     return Q, history
 
 
+def best_route(Q):
+    s = START
+    route = [s]
+    while s != GOAL and len(route) <= len(STATES):
+        a = Q[s].index(max(Q[s]))
+        s, _, _ = step(s, a)
+        route.append(s)
+    return route
+
+
 if __name__ == "__main__":
     # region STEP 0: initialize MAZE[y][x]
     MAZE: list = [
