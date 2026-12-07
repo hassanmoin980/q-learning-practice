@@ -11,17 +11,20 @@ The whole thing is a single, readable Python file that builds the algorithm up
 in eight small steps, printing what happens at each one.
 
 ```
-Before training             After training (18 steps)
-......#..G                  ......#>>G
-.####.#.##                  .####.#^##
-.#....#...                  .#....#^..
-.#.####.#.                  .#.####^#.
-.#......#.                  .#.....^#.
-.######.#.                  .######^#.
-......#.#.                  ......#^#.
-####..#.#.                  ####..#^#.
-...#......                  ...#.>>^..
-S.....###.                  S>>>>^###.
+Before training                     After training (18 steps)
+┌──────────────────────────────┐    ┌──────────────────────────────┐
+│ ·  ·  ·  ·  ·  · ███ ·  ·  G │    │ ·  ·  ·  ·  ·  · ███ →  →  G │
+│ · ████████████ · ███ · ██████│    │ · ████████████ · ███ ↑ ██████│
+│ · ███ ·  ·  ·  · ███ ·  ·  · │    │ · ███ ·  ·  ·  · ███ ↑  ·  · │
+│ · ███ · ████████████ · ███ · │    │ · ███ · ████████████ ↑ ███ · │
+│ · ███ ·  ·  ·  ·  ·  · ███ · │    │ · ███ ·  ·  ·  ·  ·  ↑ ███ · │
+│ · ██████████████████ · ███ · │    │ · ██████████████████ ↑ ███ · │
+│ ·  ·  ·  ·  ·  · ███ · ███ · │    │ ·  ·  ·  ·  ·  · ███ ↑ ███ · │
+│████████████ ·  · ███ · ███ · │    │████████████ ·  · ███ ↑ ███ · │
+│ ·  ·  · ███ ·  ·  ·  ·  ·  · │    │ ·  ·  · ███ ·  →  →  ↑  ·  · │
+│ S  ·  ·  ·  ·  · █████████ · │    │ S  →  →  →  →  ↑ █████████ · │
+└──────────────────────────────┘    └──────────────────────────────┘
+S start   G goal   ███ wall   ↑→↓← learned route
 ```
 
 ## Contents
@@ -30,6 +33,7 @@ S.....###.                  S>>>>^###.
 - [The eight steps](#the-eight-steps)
 - [How it works](#how-it-works)
 - [Configuration](#configuration)
+- [Custom mazes](#custom-mazes)
 - [Using it as a module](#using-it-as-a-module)
 - [Project structure](#project-structure)
 
@@ -50,6 +54,15 @@ The run is seeded, so you'll see the same output every time:
 ```text
 STEP 1: states
   start = (0, 9), goal = (9, 0), open squares = 63
+┌──────────────────────────────┐
+│ ·  ·  ·  ·  ·  · ███ ·  ·  G │
+...
+STEP 2: actions
+  up from start: ((0, 8), -0.01, False)
+  right from start: ((1, 9), -0.01, False)
+  down from start: ((0, 9), -0.01, False)  (blocked, so it stays put)
+  left from start: ((0, 9), -0.01, False)  (blocked, so it stays put)
+  right from (8, 0) into the goal: ((9, 0), 1.0, True)
 ...
 STEP 7: training
   episode   0  eps = 0.300  steps = 500
@@ -59,23 +72,37 @@ STEP 7: training
   ...
 STEP 8: learned route
   18 steps
+┌──────────────────────────────┐
+│ ·  ·  ·  ·  ·  · ███ →  →  G │
+...
 ```
 
 In the first episode the agent wanders for the full 500-step limit without
 finding the goal. Within about 60 episodes it has found the shortest route.
 
+To train on a different maze, pass a maze file (see [Custom mazes](#custom-mazes)):
+
+```sh
+python q_learning.py mazes/winding.txt
+```
+
+> **Note:** the maze is drawn with Unicode box-drawing characters and arrows,
+> so use a terminal font that includes them (any modern default does). When
+> you run the script, output is switched to UTF-8 at startup, so piping or
+> redirecting it to a file works on Windows too.
+
 ## The eight steps
 
-| Step | Concept                | Code                 | What you'll see                                         |
-| ---- | ---------------------- | -------------------- | ------------------------------------------------------- |
-| 1    | States                 | `STATES`             | Every open square becomes a state                       |
-| 2    | Actions & environment  | `step()`             | Moving, bumping into walls, reaching the goal           |
-| 3    | Q-table                | `initialize_q_table()` | One value per (state, action), all starting at 0      |
-| 4    | Epsilon-greedy policy  | `choose()`           | Exploring vs. exploiting what's been learned            |
-| 5    | Q-learning update      | `learn()`            | How the goal's value spreads back through the maze      |
-| 6    | Episodes               | `run_episode()`      | Choose → step → learn, until the goal is reached        |
-| 7    | Training               | `train()`            | Many episodes with exploration slowly turned down       |
-| 8    | Results                | `best_route()`, `show()` | The learned route drawn on the maze                 |
+| Step | Concept               | Code                     | What you'll see                                    |
+| ---- | --------------------- | ------------------------ | -------------------------------------------------- |
+| 1    | States                | `STATES`, `show()`       | Every open square becomes a state; the empty maze  |
+| 2    | Actions & environment | `step()`                 | Moving, bumping into walls, reaching the goal      |
+| 3    | Q-table               | `initialize_q_table()`   | One value per (state, action), all starting at 0   |
+| 4    | Epsilon-greedy policy | `choose()`               | Exploring vs. exploiting what's been learned       |
+| 5    | Q-learning update     | `learn()`                | How the goal's value spreads back through the maze |
+| 6    | Episodes              | `run_episode()`          | Choose → step → learn, until the goal is reached   |
+| 7    | Training              | `train()`                | Many episodes with exploration slowly turned down  |
+| 8    | Results               | `best_route()`, `show()` | The learned route drawn on the maze with arrows    |
 
 Each step is wrapped in a `# region` block in `main()`, so it folds neatly in
 VS Code if you want to read through it one step at a time.
@@ -128,20 +155,63 @@ every square on the route "knows" which way leads home.
 
 All settings are constants at the top of [`q_learning.py`](q_learning.py):
 
-| Constant    | Default | Description                                          |
-| ----------- | ------- | ---------------------------------------------------- |
-| `MAZE`      | 10×10   | Layout. Needs exactly one `S` and one `G`            |
-| `ALPHA`     | `0.5`   | Learning rate                                        |
-| `GAMMA`     | `0.95`  | Discount factor                                      |
-| `MAX_STEPS` | `500`   | Step limit before an episode is abandoned            |
-| `EPISODES`  | `200`   | Number of training episodes                          |
-| `EPS_START` | `0.3`   | Initial exploration rate                             |
-| `EPS_MIN`   | `0.01`  | Lowest exploration rate                              |
-| `EPS_DECAY` | `0.97`  | Exploration rate is multiplied by this every episode |
+| Constant       | Default | Description                                          |
+| -------------- | ------- | ---------------------------------------------------- |
+| `DEFAULT_MAZE` | 10×10   | Layout used when no other maze is given              |
+| `ALPHA`        | `0.5`   | Learning rate                                        |
+| `GAMMA`        | `0.95`  | Discount factor                                      |
+| `MAX_STEPS`    | `500`   | Step limit before an episode is abandoned            |
+| `EPISODES`     | `200`   | Number of training episodes                          |
+| `EPS_START`    | `0.3`   | Initial exploration rate                             |
+| `EPS_MIN`      | `0.01`  | Lowest exploration rate                              |
+| `EPS_DECAY`    | `0.97`  | Exploration rate is multiplied by this every episode |
 
-Edit the `MAZE` strings to try your own layout. The start, goal and list of
-states are worked out from the maze automatically, and the maze doesn't have to
-be square.
+## Custom mazes
+
+A maze is plain text, one row per line:
+
+| Character | Meaning      |
+| --------- | ------------ |
+| `.`       | Open floor   |
+| `#`       | Wall         |
+| `S`       | Start        |
+| `G`       | Goal         |
+
+For example, [`mazes/winding.txt`](mazes/winding.txt):
+
+```text
+S.....#........
+.####.#.######.
+.#....#......#.
+.#.#######.#.#.
+.#.........#.#.
+.#########.#.#.
+...........#..G
+```
+
+A maze can be any size and doesn't have to be square, but every row must be
+the same width. It needs exactly one `S`, exactly one `G` and an open path
+between them. Blank lines and spaces around rows are ignored. Anything else is
+rejected with a message saying what's wrong:
+
+```text
+$ python q_learning.py my_maze.txt
+q_learning.py: error: can't use maze 'my_maze.txt': there's no open path from 'S' to 'G'
+```
+
+There are three ways to use a maze:
+
+```sh
+python q_learning.py my_maze.txt           # from a file
+cat my_maze.txt | python q_learning.py -   # from standard input
+```
+
+```python
+ql.load_maze(["S.#", "..G"])         # from code (or one multi-line string)
+```
+
+The start, goal and list of states are worked out from the maze you give.
+Larger mazes may need a higher `MAX_STEPS` or `EPISODES` to train fully.
 
 ## Using it as a module
 
@@ -149,14 +219,20 @@ Every building block can be imported and used on its own:
 
 ```python
 import random
+from pathlib import Path
+
 import q_learning as ql
 
 random.seed(42)
+ql.load_maze(Path("mazes/winding.txt").read_text())  # optional: the default maze otherwise
 Q, history = ql.train()  # history = steps taken in each episode
 route = ql.best_route(Q)
 
 print(f"Learned a {len(route) - 1}-step route")
-ql.show(Q, route)
+ql.show(Q, route)  # print the maze with the route drawn on it
+ql.show()          # print just the empty maze
+
+picture = ql.render_maze(Q, route)  # same drawing, returned as a string
 ```
 
 ## Project structure
@@ -164,6 +240,7 @@ ql.show(Q, route)
 ```
 .
 ├── q_learning.py     # environment, agent, training loop and the 8-step walkthrough
+├── mazes/            # example maze files to train on
 ├── pyproject.toml    # project metadata (no dependencies)
 └── README.md
 ```
