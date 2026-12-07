@@ -6,6 +6,41 @@ This python file teaches you Q-learning in 8 steps (plus an optional 9th step).
 
 import random
 
+# --- Environment -------------------------------------------------------------
+# The maze is indexed as MAZE[y][x]. 'S' is the start, 'G' is the goal and
+# '#' is a wall. Every other square is open floor the agent can walk on.
+MAZE: list[str] = [
+    "......#..G",
+    ".####.#.##",
+    ".#....#...",
+    ".#.####.#.",
+    ".#......#.",
+    ".######.#.",
+    "......#.#.",
+    "####..#.#.",
+    "...#......",
+    "S.....###.",
+]
+
+# The order matters: an action is just an index into this list.
+ACTIONS: list[tuple[int, int]] = [
+    (0, -1),  # 0: up
+    (1, 0),  # 1: right
+    (0, 1),  # 2: down
+    (-1, 0),  # 3: left
+]
+ARROWS = "^>V<"  # same order as ACTIONS, used when drawing the route
+
+# --- Hyperparameters ---------------------------------------------------------
+ALPHA = 0.5  # learning rate: how far each update moves the old estimate
+GAMMA = 0.95  # discount factor: how much future rewards are worth today
+MAX_STEPS = 500  # give up on an episode if the goal isn't reached by then
+
+EPISODES = 200
+EPS_START = 0.3  # start out exploring 30% of the time...
+EPS_MIN = 0.01  # ...and never drop below 1%
+EPS_DECAY = 0.97  # multiply epsilon by this after every episode
+
 
 def find(ch: str) -> tuple[int, int] | None:
     """returns the location of a square
@@ -21,6 +56,14 @@ def find(ch: str) -> tuple[int, int] | None:
             if col == ch:
                 # print(f"{x}", f"{y}")  # prints out square locations
                 return (x, y)
+
+
+# Derived from the maze, so they stay correct if the layout changes.
+START: tuple[int, int] | None = find("S")
+GOAL: tuple[int, int] | None = find("G")
+STATES: list[tuple[int, int]] = [
+    (x, y) for y, row in enumerate(MAZE) for x, col in enumerate(row) if col != "#"
+]
 
 
 def step(s, a):
@@ -113,41 +156,11 @@ def show(Q, route):
 
 
 if __name__ == "__main__":
-    # region STEP 0: initialize MAZE[y][x]
-    MAZE: list = [
-        "......#..G",
-        ".####.#.##",
-        ".#....#...",
-        ".#.####.#.",
-        ".#......#.",
-        ".######.#.",
-        "......#.#.",
-        "####..#.#.",
-        "...#......",
-        "S.....###.",
-    ]
-    # endregion
-
     # region STEP 1: model states 's'
-    START: tuple[int, int] | None = find("S")
-    GOAL: tuple[int, int] | None = find("G")
-    STATES: list[tuple[int, int]] = [
-        (x, y) for y, row in enumerate(MAZE) for x, col in enumerate(row) if col != "#"
-    ]
     print(f"START: {START}, GOAL: {GOAL}, # of STATES: {len(STATES)}")
-
     # endregion
 
     # region STEP 2: model actions 'a' and step function
-    ACTIONS: list = [
-        (0, -1),  # up ---> 0
-        (1, 0),  # right ---> 1
-        (0, 1),  # down ---> 2
-        (-1, 0),  # left ---> 3
-    ]
-
-    ARROWS = "^>V<"
-
     print(step(START, 1))
     print(step(START, 3))
     print(step((8, 0), 1))
@@ -170,9 +183,6 @@ if __name__ == "__main__":
     # endregion
 
     # region STEP 5: learning from one step
-    ALPHA = 0.5  # learning rate
-    GAMMA = 0.95  # discount factor
-
     Q = initialize_q_table()
 
     learn(Q, (8, 0), 1, 1.0, (9, 0), True)
@@ -187,16 +197,11 @@ if __name__ == "__main__":
     # endregion
 
     # region STEP 6: One episode: choose --> step --> learn
-    MAX_STEPS = 500
     Q = initialize_q_table()
     print([run_episode(Q, 0.3) for _ in range(8)])
     # endregion
 
     # region STEP 7: Training
-    EPISODES = 200
-    EPS_START = 0.3
-    EPS_MIN = 0.01
-    EPS_DECAY = 0.97
     random.seed(0)
     Q, history = train()
     # endregion
