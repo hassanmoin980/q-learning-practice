@@ -6,6 +6,9 @@ This python file teaches you Q-learning in 8 steps (plus an optional 9th step).
 
 import random
 
+# Maps each state (x, y) to the estimated value of each action from there.
+QTable = dict[tuple[int, int], list[float]]
+
 # --- Environment -------------------------------------------------------------
 # The maze is indexed as MAZE[y][x]. 'S' is the start, 'G' is the goal and
 # '#' is a wall. Every other square is open floor the agent can walk on.
@@ -86,27 +89,42 @@ def step(s: tuple[int, int], a: int) -> tuple[tuple[int, int], float, bool]:
     return s2, -0.01, False
 
 
-def initialize_q_table() -> dict:
-    return {s: [0.0, 0.0, 0.0, 0.0] for s in STATES}
+def initialize_q_table() -> QTable:
+    """Start with no knowledge: every action in every state is worth 0."""
+    return {s: [0.0] * len(ACTIONS) for s in STATES}
 
 
-def choose(Q, s, eps):
+def choose(Q: QTable, s: tuple[int, int], eps: float) -> int:
+    """Pick an action using epsilon-greedy.
+
+    With probability `eps` we explore (random action), otherwise we exploit
+    the best known action. Ties are broken randomly so the agent doesn't get
+    stuck always preferring 'up' while the table is still all zeros.
+    """
     if random.random() < eps:
-        # explore
-        return random.randrange(4)
+        return random.randrange(len(ACTIONS))
+
     best = max(Q[s])
-    ties = [a for a in range(4) if Q[s][a] == best]
-
-    # exploit
-    return random.choices(ties)[0]
+    ties = [a for a, value in enumerate(Q[s]) if value == best]
+    return random.choice(ties)
 
 
-def learn(Q, s, a, r, s2, done):
-    if done:
-        target = r
-    else:
-        target = r + GAMMA * max(Q[s2])
-    Q[s][a] = Q[s][a] + ALPHA * (target - Q[s][a])
+def learn(
+    Q: QTable,
+    s: tuple[int, int],
+    a: int,
+    r: float,
+    s2: tuple[int, int],
+    done: bool,
+) -> None:
+    """Apply the Q-learning update for a single (s, a, r, s2) transition.
+
+    Q(s, a) <- Q(s, a) + ALPHA * (target - Q(s, a))
+    """
+    # Nothing comes after the goal, so its target is just the reward.
+    # Otherwise, add the discounted value of the best move from s2.
+    target = r if done else r + GAMMA * max(Q[s2])
+    Q[s][a] += ALPHA * (target - Q[s][a])
 
 
 def run_episode(Q, eps):
