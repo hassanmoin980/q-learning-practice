@@ -1,7 +1,15 @@
 """
-    Created by: Hassan Moin
---------------------------------
-This python file teaches you Q-learning in 8 steps (plus an optional 9th step).
+Q-learning tutorial: teaching an agent to find its way through a maze.
+
+Created by: Hassan Moin
+
+The functions below are the building blocks of Q-learning. Run this file to
+walk through them one step at a time:
+
+    1. model the states        5. learn from a single step
+    2. model the actions       6. run one full episode
+    3. build the Q-table       7. train over many episodes
+    4. choose actions          8. print the learned route
 """
 
 import random
@@ -156,7 +164,7 @@ def train() -> tuple[QTable, list[int]]:
         n = run_episode(Q, eps)
         history.append(n)
         if k % 20 == 0:
-            print(f"episode {k:3d}  eps = {eps:.3f} steps = {n}")
+            print(f"  episode {k:3d}  eps = {eps:.3f}  steps = {n}")
     return Q, history
 
 
@@ -192,59 +200,66 @@ def show(Q: QTable, route: list[tuple[int, int]]) -> None:
         print(line)
 
 
-if __name__ == "__main__":
-    # region STEP 1: model states 's'
-    print(f"START: {START}, GOAL: {GOAL}, # of STATES: {len(STATES)}")
-    # endregion
-
-    # region STEP 2: model actions 'a' and step function
-    print(step(START, 1))
-    print(step(START, 3))
-    print(step((8, 0), 1))
-
-    # endregion
-
-    # region STEP 3: initialize the Q table (agent's brain)
-    Q = initialize_q_table()
-    print(Q[START])
-    print(len(Q))
-    # endregion
-
-    # region STEP 4: choosing an eta-greedy action (exploration + exploitation)
-    Q = initialize_q_table()
-    Q[START][1] = 0.5  # pretend right is good
-
-    # print([choose(Q, START, 0.0) for _ in range(10)])  # never random
-    print([choose(Q, START, 1.0) for _ in range(10)])  # always random
-
-    # endregion
-
-    # region STEP 5: learning from one step
-    Q = initialize_q_table()
-
-    learn(Q, (8, 0), 1, 1.0, (9, 0), True)
-    print(Q[(8, 0)][1])
-
-    learn(Q, (8, 0), 1, 1.0, (9, 0), True)
-    print(Q[(8, 0)][1])
-
-    learn(Q, (7, 0), 1, -0.01, (8, 0), False)
-    print(Q[(7, 0)][1])
-
-    # endregion
-
-    # region STEP 6: One episode: choose --> step --> learn
-    Q = initialize_q_table()
-    print([run_episode(Q, 0.3) for _ in range(8)])
-    # endregion
-
-    # region STEP 7: Training
+def main() -> None:
+    # Seed once up front so every run of the tutorial prints the same numbers.
     random.seed(0)
-    Q, history = train()
+
+    # region STEP 1: model states 's'
+    print("STEP 1: states")
+    print(f"  start = {START}, goal = {GOAL}, open squares = {len(STATES)}")
     # endregion
 
-    # region STEP 8: Print maze
+    # region STEP 2: model actions 'a' and the step function
+    print("STEP 2: actions")
+    print("  right from start:", step(START, 1))
+    print("  left from start (wall):", step(START, 3))
+    print("  right into the goal:", step((8, 0), 1))
+    # endregion
+
+    # region STEP 3: initialize the Q-table (the agent's brain)
+    print("STEP 3: Q-table")
+    Q = initialize_q_table()
+    print(f"  {len(Q)} states, start square looks like {Q[START]}")
+    # endregion
+
+    # region STEP 4: choose an epsilon-greedy action (exploration + exploitation)
+    print("STEP 4: epsilon-greedy")
+    Q[START][1] = 0.5  # pretend 'right' is a good move from the start
+    print("  eps = 0.0 (always exploit):", [choose(Q, START, 0.0) for _ in range(10)])
+    print("  eps = 1.0 (always explore):", [choose(Q, START, 1.0) for _ in range(10)])
+    # endregion
+
+    # region STEP 5: learn from one step
+    # Each update moves Q halfway (ALPHA = 0.5) toward the target, and the
+    # value of reaching the goal leaks back to the square before it.
+    print("STEP 5: learning")
+    Q = initialize_q_table()
+    learn(Q, (8, 0), 1, 1.0, (9, 0), True)
+    print("  next to goal, 1st update:", Q[(8, 0)][1])
+    learn(Q, (8, 0), 1, 1.0, (9, 0), True)
+    print("  next to goal, 2nd update:", Q[(8, 0)][1])
+    learn(Q, (7, 0), 1, -0.01, (8, 0), False)
+    print(f"  one square further back: {Q[(7, 0)][1]:.4f}")
+    # endregion
+
+    # region STEP 6: one episode: choose -> step -> learn
+    print("STEP 6: episodes (steps taken in each)")
+    Q = initialize_q_table()
+    print(" ", [run_episode(Q, 0.3) for _ in range(8)])
+    # endregion
+
+    # region STEP 7: training
+    print("STEP 7: training")
+    Q, _ = train()
+    # endregion
+
+    # region STEP 8: print the learned route
+    print("STEP 8: learned route")
     route = best_route(Q)
-    print("learned route:", len(route) - 1, "steps")
+    print(f"  {len(route) - 1} steps")
     show(Q, route)
     # endregion
+
+
+if __name__ == "__main__":
+    main()
