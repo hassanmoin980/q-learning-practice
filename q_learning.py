@@ -42,46 +42,47 @@ EPS_MIN = 0.01  # ...and never drop below 1%
 EPS_DECAY = 0.97  # multiply epsilon by this after every episode
 
 
-def find(ch: str) -> tuple[int, int] | None:
-    """returns the location of a square
+def find(ch: str) -> tuple[int, int]:
+    """Return the (x, y) position of the first square marked `ch` in the maze.
 
-    Args:
-        ch (str): character that needs to be searched in the maze
-
-    Returns:
-        tuple[int, int] | None: coordinates of the square
+    Raises:
+        ValueError: if the maze doesn't contain `ch` at all.
     """
     for y, row in enumerate(MAZE):
         for x, col in enumerate(row):
             if col == ch:
-                # print(f"{x}", f"{y}")  # prints out square locations
                 return (x, y)
+    # Better to fail loudly here than pass None around and crash later.
+    raise ValueError(f"no {ch!r} square in the maze")
 
 
 # Derived from the maze, so they stay correct if the layout changes.
-START: tuple[int, int] | None = find("S")
-GOAL: tuple[int, int] | None = find("G")
+START: tuple[int, int] = find("S")
+GOAL: tuple[int, int] = find("G")
 STATES: list[tuple[int, int]] = [
     (x, y) for y, row in enumerate(MAZE) for x, col in enumerate(row) if col != "#"
 ]
 
 
-def step(s, a):
-    dx, dy = ACTIONS[a]
-    if s is not None:
-        x, y = s[0] + dx, s[1] + dy
+def step(s: tuple[int, int], a: int) -> tuple[tuple[int, int], float, bool]:
+    """Take action `a` from state `s`.
 
-    # check if state is inside the maze and not on a block
-    inside = 0 <= y < len(MAZE[1]) and 0 <= x < len(MAZE[0])
+    Returns:
+        (next_state, reward, done)
+    """
+    dx, dy = ACTIONS[a]
+    x, y = s[0] + dx, s[1] + dy
+
+    # Walking off the edge or into a wall just leaves you where you were.
+    inside = 0 <= y < len(MAZE) and 0 <= x < len(MAZE[0])
     if not inside or MAZE[y][x] == "#":
-        # blocked. stay where you are
-        x, y = s  # type:ignore
+        x, y = s
 
     s2 = (x, y)
     if s2 == GOAL:
         # reached the goal, +1, episode over
         return s2, 1.0, True
-    # any other step costs a little
+    # Any other step costs a little, which pushes the agent toward short routes.
     return s2, -0.01, False
 
 
