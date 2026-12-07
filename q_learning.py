@@ -99,6 +99,19 @@ def best_route(Q):
     return route
 
 
+def show(Q, route):
+    for y, row in enumerate(MAZE):
+        line = ""
+        for x, col in enumerate(row):
+            if col in "#SG":
+                line += col
+            elif (x, y) in route:
+                line += ARROWS[Q[(x, y)].index(max(Q[(x, y)]))]
+            else:
+                line += "."
+        print(line)
+
+
 if __name__ == "__main__":
     # region STEP 0: initialize MAZE[y][x]
     MAZE: list = [
@@ -186,4 +199,10 @@ if __name__ == "__main__":
     EPS_DECAY = 0.97
     random.seed(0)
     Q, history = train()
+    # endregion
+
+    # region STEP 8: Print maze
+    route = best_route(Q)
+    print("learned route:", len(route) - 1, "steps")
+    show(Q, route)
     # endregion
