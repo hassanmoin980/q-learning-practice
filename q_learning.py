@@ -127,7 +127,11 @@ def learn(
     Q[s][a] += ALPHA * (target - Q[s][a])
 
 
-def run_episode(Q, eps):
+def run_episode(Q: QTable, eps: float) -> int:
+    """Run one episode from START, learning as we go.
+
+    Returns the number of steps taken (MAX_STEPS if the goal wasn't reached).
+    """
     s = START
     for n in range(1, MAX_STEPS + 1):
         a = choose(Q, s, eps)
@@ -139,10 +143,15 @@ def run_episode(Q, eps):
     return MAX_STEPS
 
 
-def train():
+def train() -> tuple[QTable, list[int]]:
+    """Train a fresh Q-table over EPISODES episodes.
+
+    Returns the trained table and the number of steps each episode took.
+    """
     Q = initialize_q_table()
     history = []
     for k in range(EPISODES):
+        # Explore a lot early on, then lean more and more on what we've learned.
         eps = max(EPS_MIN, EPS_START * EPS_DECAY**k)
         n = run_episode(Q, eps)
         history.append(n)
@@ -151,24 +160,33 @@ def train():
     return Q, history
 
 
-def best_route(Q):
+def greedy_action(Q: QTable, s: tuple[int, int]) -> int:
+    """Return the action with the highest Q-value in state `s`."""
+    return Q[s].index(max(Q[s]))
+
+
+def best_route(Q: QTable) -> list[tuple[int, int]]:
+    """Follow the greedy policy from START and return every square visited."""
     s = START
     route = [s]
+    # A route can't be longer than the number of open squares, so if we hit
+    # that limit the policy is going in circles and we stop.
     while s != GOAL and len(route) <= len(STATES):
-        a = Q[s].index(max(Q[s]))
-        s, _, _ = step(s, a)
+        s, _, _ = step(s, greedy_action(Q, s))
         route.append(s)
     return route
 
 
-def show(Q, route):
+def show(Q: QTable, route: list[tuple[int, int]]) -> None:
+    """Print the maze with an arrow on each square of the route."""
+    on_route = set(route)
     for y, row in enumerate(MAZE):
         line = ""
         for x, col in enumerate(row):
             if col in "#SG":
                 line += col
-            elif (x, y) in route:
-                line += ARROWS[Q[(x, y)].index(max(Q[(x, y)]))]
+            elif (x, y) in on_route:
+                line += ARROWS[greedy_action(Q, (x, y))]
             else:
                 line += "."
         print(line)
