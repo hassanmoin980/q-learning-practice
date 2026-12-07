@@ -77,6 +77,18 @@ def run_episode(Q, eps):
     return MAX_STEPS
 
 
+def train():
+    Q = initialize_q_table()
+    history = []
+    for k in range(EPISODES):
+        eps = max(EPS_MIN, EPS_START * EPS_DECAY**k)
+        n = run_episode(Q, eps)
+        history.append(n)
+        if k % 20 == 0:
+            print(f"episode {k:3d}  eps = {eps:.3f} steps = {n}")
+    return Q, history
+
+
 if __name__ == "__main__":
     # region STEP 0: initialize MAZE[y][x]
     MAZE: list = [
@@ -162,8 +174,6 @@ if __name__ == "__main__":
     EPS_START = 0.3
     EPS_MIN = 0.01
     EPS_DECAY = 0.97
-
-    def train():
-        pass
-
+    random.seed(0)
+    Q, history = train()
     # endregion
