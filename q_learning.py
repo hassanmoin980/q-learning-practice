@@ -156,3 +156,14 @@ if __name__ == "__main__":
     Q = initialize_q_table()
     print([run_episode(Q, 0.3) for _ in range(8)])
     # endregion
+
+    # region STEP 7: Training
+    EPISODES = 200
+    EPS_START = 0.3
+    EPS_MIN = 0.01
+    EPS_DECAY = 0.97
+
+    def train():
+        pass
+
+    # endregion
