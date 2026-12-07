@@ -1,7 +1,7 @@
 [project]
 name = "q-learning-tutorial"
 version = "0.1.0"
-description = "Add your description here"
+description = "Learn tabular Q-learning step by step by teaching an agent to solve a maze"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
